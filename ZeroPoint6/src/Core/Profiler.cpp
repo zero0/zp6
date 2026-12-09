@@ -352,7 +352,7 @@ namespace zp
         event->memoryFreed = memoryDesc.freed;
         event->memoryTotal = memoryDesc.total;
         event->memoryCapacity = memoryDesc.capacity;
-        event->memoryLabel = memoryDesc.memoryLabel;
+        event->memoryLabel = static_cast<zp_uint32_t>( memoryDesc.memoryLabel );
         event->threadId = t_profilerData.threadID;
         Platform::GetStackTrace( event->stackTrace );
     }

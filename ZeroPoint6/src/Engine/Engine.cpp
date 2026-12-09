@@ -116,7 +116,7 @@ namespace zp
 
     void Engine::initialize( const String& cmdLine )
     {
-        CommandLine cmd( MemoryLabels::Temp );
+        CommandLine cmd( MemoryLabel::Temp );
         const auto maxJobThreadParam = cmd.addOperation(
             {
                 .shortName = {},
@@ -195,7 +195,7 @@ namespace zp
                 .bufferedFrameCount = bufferedFrameCount,
             };
 
-            m_graphicsDevice = CreateGraphicsDevice( MemoryLabels::Graphics, desc );
+            m_graphicsDevice = CreateGraphicsDevice( MemoryLabel::Graphics, desc );
         }
 
         // show window when graphics device is created
@@ -232,9 +232,9 @@ namespace zp
         //
 
 
-        m_entityComponentManager = ZP_NEW( MemoryLabels::Default, EntityComponentManager );
+        m_entityComponentManager = ZP_NEW( MemoryLabel::Default, EntityComponentManager );
 
-        m_assetSystem = ZP_NEW( MemoryLabels::Default, AssetSystem );
+        m_assetSystem = ZP_NEW( MemoryLabel::Default, AssetSystem );
 
         //
         //

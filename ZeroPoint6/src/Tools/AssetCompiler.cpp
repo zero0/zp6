@@ -68,7 +68,7 @@ void AssetCompilerApplication::initialize( const String& commandLine )
 {
     zp_uint32_t numJobThreads = 2;
 
-    CommandLine cmdLine( MemoryLabels::Default );
+    CommandLine cmdLine( MemoryLabel::Default );
     if( cmdLine.parse( commandLine.c_str() ) )
     {
         const CommandLineOperation versionOp = cmdLine.addOperation( {
@@ -152,7 +152,7 @@ void AssetCompilerApplication::initialize( const String& commandLine )
     }
 
 #if ZP_USE_PROFILER
-    Profiler::CreateProfiler( MemoryLabels::Profiling, {
+    Profiler::CreateProfiler( MemoryLabel::Profiling, {
         .maxCPUEventsPerThread = 128,
         .maxMemoryEventsPerThread = 128,
         .maxGPUEventsPerThread = 4,
@@ -164,7 +164,7 @@ void AssetCompilerApplication::initialize( const String& commandLine )
 #endif
 
     // initialize job system
-    JobSystem::Setup( MemoryLabels::Default, numJobThreads );
+    JobSystem::Setup( MemoryLabel::Default, numJobThreads );
 
     Platform::InitializeNetworking();
 
@@ -194,8 +194,8 @@ void AssetCompilerApplication::initialize( const String& commandLine )
 
     Log::info() << "Asset Port: " << m_assetPort << Log::endl;
 
-    m_infoSocket = Platform::OpenSocket( {
-        .name = "AssetCompiler::InfoSocket",
+    m_infoSocket = Platform::OpenSocket( SocketDesc {
+        //.name = "AssetCompiler::InfoSocket",
         .address = IPAddress::Localhost( m_infoPort ),
         .addressFamily = AddressFamily::IPv4,
         .socketType = SocketType::Stream,
@@ -224,7 +224,7 @@ zp_uint32_t AssetCompilerApplication::ReceiveInfoSocketThreadFunc( void* param )
         const Socket acceptedSocket = Platform::AcceptSocket( app->m_infoSocket );
         if( acceptedSocket && app->m_isRunning )
         {
-            DataStreamWriter requestWriter( MemoryLabels::ThreadSafe, 4 KB );
+            DataStreamWriter requestWriter( MemoryLabel::ThreadSafe, 4 KB );
 
             {
                 FixedArray<zp_uint8_t, 1 KB> buffer;
@@ -251,7 +251,7 @@ zp_uint32_t AssetCompilerApplication::ReceiveInfoSocketThreadFunc( void* param )
             //
             //
 
-            DataStreamWriter responseWriter( MemoryLabels::ThreadSafe, 4 KB );
+            DataStreamWriter responseWriter( MemoryLabel::ThreadSafe, 4 KB );
             const Http::Response response {
                 .version = Http::Version::Http1_1,
                 .statusCode = Http::StatusCode::OK,

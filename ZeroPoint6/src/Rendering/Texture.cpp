@@ -374,14 +374,14 @@ namespace zp
 
         const Size3Du baseMipSize = GetMipSize( srcSize, baseMipLevel );
 
-        ArenaAllocator arenaAllocator( FixedArenaMemoryStorage( MemoryLabels::Temp, 16 MB ) );
+        ArenaAllocator arenaAllocator( FixedArenaMemoryStorage( MemoryLabel::Temp, 16 MB ) );
 
-        Vector<Memory> compressedMipLevels( mipLevelCount, MemoryLabels::Temp );
+        Vector<Memory> compressedMipLevels( mipLevelCount, MemoryLabel::Temp );
 
         // generate all mip levels
         if( config.generateMipMaps )
         {
-            Vector<RawTextureData> allMipLevels( maxMipLevels, MemoryLabels::Temp );
+            Vector<RawTextureData> allMipLevels( maxMipLevels, MemoryLabel::Temp );
 
             // add mip 0
             allMipLevels.pushBack( srcData );

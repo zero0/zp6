@@ -19,9 +19,33 @@ namespace zp
     {
         kDefaultMemoryAlignment = 16,
         kMaxMemoryLabels = 16,
+        kMaxUserMemoryLabels = 4,
     };
 
-    namespace MemoryLabels
+    enum class MemoryLabel
+    {
+        Default,
+        String,
+        Graphics,
+        FileIO,
+        Buffer,
+        Audio,
+        Data,
+        Temp,
+        ThreadSafe,
+
+        User0,
+        User1,
+        User2,
+        ThreadSafeUser3,
+
+        Profiling,
+        Debug,
+
+        MemoryLabels_Count
+    };
+/*
+    namespace MemoryLabelsOld
     {
         constexpr MemoryLabel Default = 0;
         constexpr MemoryLabel String = 1;
@@ -38,8 +62,8 @@ namespace zp
 
         constexpr MemoryLabel MemoryLabels_Count = 11;
     };
-
-    ZP_STATIC_ASSERT( static_cast<MemoryLabel>( MemoryLabels::MemoryLabels_Count ) < kMaxMemoryLabels );
+*/
+    ZP_STATIC_ASSERT( static_cast<zp_int32_t>( MemoryLabel::MemoryLabels_Count ) < kMaxMemoryLabels );
 }
 
 #define ZP_NEW( l, t )                      new (zp::GetAllocator(static_cast<zp::MemoryLabel>(l))->allocate(sizeof(t), zp::kDefaultMemoryAlignment)) t(static_cast<zp::MemoryLabel>(l))
@@ -145,7 +169,7 @@ namespace zp
     {
         MemoryLabelAllocator()
             : alignment( kDefaultMemoryAlignment )
-            , memoryLabel( 0 )
+            , memoryLabel( MemoryLabel::Default )
         {
         }
 
@@ -588,7 +612,7 @@ namespace zp
         AllocMemory()
             : ptr( nullptr )
             , size( 0 )
-            , memoryLabel( 0 )
+            , memoryLabel( MemoryLabel::Default )
         {
         }
 

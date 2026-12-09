@@ -761,6 +761,13 @@ namespace zp
 
 #pragma endregion
 
+    // GUID Generation
+    namespace Platform
+    {
+        zp_guid128_t GenerateGUID();
+
+        zp_guid128_t GenerateUniqueGUID();
+    }
 }; // namespace zp
 
 #endif // ZP_PLATFORM_H

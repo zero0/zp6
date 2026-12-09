@@ -7,6 +7,7 @@
 
 #include "Core/Types.h"
 #include "Core/Memory.h"
+#include "Core/Allocator.h"
 #include "Core/Common.h"
 #include "Core/Function.h"
 

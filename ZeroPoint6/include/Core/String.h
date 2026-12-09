@@ -1075,7 +1075,7 @@ namespace zp
         AllocString()
             : m_str( nullptr )
             , m_length( 0 )
-            , memoryLabel( 0 )
+            , memoryLabel( MemoryLabel::String )
         {
         }
 

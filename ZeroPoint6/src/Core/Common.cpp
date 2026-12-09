@@ -164,50 +164,6 @@ zp_int32_t zp_memcmp( const void* lh, zp_size_t lhLength, const void* rh, zp_siz
     return ::memcmp( lh, rh, zp_min( lhLength, rhLength ) );
 }
 
-zp_guid128_t zp_generate_unique_guid128()
-{
-    zp_uint32_t m3, m2, m1, m0;
-
-#if ZP_PLATFORM_WINDOWS
-    UUID uuid;
-    ::UuidCreate( &uuid );
-
-    m3 = static_cast<zp_uint32_t>(uuid.Data1);
-    m2 = static_cast<zp_uint32_t>(uuid.Data2 << 16) | uuid.Data3;
-    m1 = uuid.Data4[ 0 ] << 24 | uuid.Data4[ 1 ] << 16 | uuid.Data4[ 2 ] << 8 | uuid.Data4[ 3 ];
-    m0 = uuid.Data4[ 4 ] << 24 | uuid.Data4[ 5 ] << 16 | uuid.Data4[ 6 ] << 8 | uuid.Data4[ 7 ];
-#endif
-
-    zp_guid128_t guid {
-        .m32 = ( static_cast<zp_uint64_t>(m3) << 32 ) | m2,
-        .m10 = ( static_cast<zp_uint64_t>(m1) << 32 ) | m0
-    };
-
-    return guid;
-}
-
-zp_guid128_t zp_generate_guid128()
-{
-    zp_uint32_t m3, m2, m1, m0;
-
-#if ZP_PLATFORM_WINDOWS
-    UUID uuid;
-    ::UuidCreateSequential( &uuid );
-
-    m3 = static_cast<zp_uint32_t>(uuid.Data1);
-    m2 = static_cast<zp_uint32_t>(uuid.Data2 << 16) | uuid.Data3;
-    m1 = uuid.Data4[ 0 ] << 24 | uuid.Data4[ 1 ] << 16 | uuid.Data4[ 2 ] << 8 | uuid.Data4[ 3 ];
-    m0 = uuid.Data4[ 4 ] << 24 | uuid.Data4[ 5 ] << 16 | uuid.Data4[ 6 ] << 8 | uuid.Data4[ 7 ];
-#endif
-
-    zp_guid128_t guid {
-        .m32 = ( static_cast<zp_uint64_t>(m3) << 32 ) | m2,
-        .m10 = ( static_cast<zp_uint64_t>(m1) << 32 ) | m0
-    };
-
-    return guid;
-}
-
 zp_guid128_t zp_generate_guid128( const zp_uint8_t ( &bytes )[ 16 ] )
 {
     zp_guid128_t guid {};

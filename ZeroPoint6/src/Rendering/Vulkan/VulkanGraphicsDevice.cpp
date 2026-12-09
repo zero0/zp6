@@ -1965,14 +1965,14 @@ namespace zp
         };
 
         VulkanContext::VulkanContext()
-            : m_delayedDestroyed( 8, MemoryLabels::Graphics )
-            , m_vkBuffers( 16, MemoryLabels::Graphics )
-            //, m_vkFreeBuffers( 16, MemoryLabels::Graphics )
+            : m_delayedDestroyed( 8, MemoryLabel::Graphics )
+            , m_vkBuffers( 16, MemoryLabel::Graphics )
+            //, m_vkFreeBuffers( 16, MemoryLabel::Graphics )
             , m_vkFreeBuffer( ~0U )
-            , m_vkRenderTargets( 8, MemoryLabels::Graphics )
-            , m_vkFreeRenderTargets( 8, MemoryLabels::Graphics )
-            , m_vkPipelines( 16, MemoryLabels::Graphics )
-            , m_vkFreePipelines( 16, MemoryLabels::Graphics )
+            , m_vkRenderTargets( 8, MemoryLabel::Graphics )
+            , m_vkFreeRenderTargets( 8, MemoryLabel::Graphics )
+            , m_vkPipelines( 16, MemoryLabel::Graphics )
+            , m_vkFreePipelines( 16, MemoryLabel::Graphics )
         {
         }
 
@@ -1987,7 +1987,7 @@ namespace zp
             ZP_PROFILE_CPU_BLOCK();
 
             m_vkAllocationCallbacks = {
-                .pUserData = GetAllocator( MemoryLabels::Graphics ),
+                .pUserData = GetAllocator( MemoryLabel::Graphics ),
                 .pfnAllocation = AllocationCallback,
                 .pfnReallocation = ReallocationCallback,
                 .pfnFree = FreeCallback,
@@ -2007,7 +2007,7 @@ namespace zp
                     zp_uint32_t count {};
                     VK_HR( vkEnumerateInstanceExtensionProperties( nullptr, &count, nullptr ) );
 
-                    Vector<VkExtensionProperties> availableInstanceExtensionProperties( count, MemoryLabels::Temp );
+                    Vector<VkExtensionProperties> availableInstanceExtensionProperties( count, MemoryLabel::Temp );
                     availableInstanceExtensionProperties.resize_unsafe( count );
 
                     vkEnumerateInstanceExtensionProperties( nullptr, &count, availableInstanceExtensionProperties.data() );
@@ -2017,7 +2017,7 @@ namespace zp
                 }
 
                 // TODO: filter out available extensions with requested extensions
-                // Vector<VkExtensionProperties> instanceExtensionProperties( count, MemoryLabels::Temp );
+                // Vector<VkExtensionProperties> instanceExtensionProperties( count, MemoryLabel::Temp );
 
                 constexpr FixedArray kInstanceExtensionNames {
                     VK_KHR_SURFACE_EXTENSION_NAME,
@@ -2166,7 +2166,7 @@ namespace zp
                 uint32_t physicalDeviceCount = 0;
                 VK_HR( vkEnumeratePhysicalDevices( m_vkInstance, &physicalDeviceCount, VK_NULL_HANDLE ) );
 
-                Vector<VkPhysicalDevice> physicalDevices( physicalDeviceCount, MemoryLabels::Temp );
+                Vector<VkPhysicalDevice> physicalDevices( physicalDeviceCount, MemoryLabel::Temp );
                 physicalDevices.resize_unsafe( physicalDeviceCount );
 
                 VK_HR( vkEnumeratePhysicalDevices( m_vkInstance, &physicalDeviceCount, physicalDevices.data() ) );
@@ -2209,7 +2209,7 @@ namespace zp
                 uint32_t queueFamilyCount = 0;
                 vkGetPhysicalDeviceQueueFamilyProperties( m_vkPhysicalDevice, &queueFamilyCount, VK_NULL_HANDLE );
 
-                Vector<VkQueueFamilyProperties> queueFamilyProperties( queueFamilyCount, MemoryLabels::Temp );
+                Vector<VkQueueFamilyProperties> queueFamilyProperties( queueFamilyCount, MemoryLabel::Temp );
                 queueFamilyProperties.resize_unsafe( queueFamilyCount );
 
                 vkGetPhysicalDeviceQueueFamilyProperties( m_vkPhysicalDevice, &queueFamilyCount, queueFamilyProperties.data() );
@@ -2272,7 +2272,7 @@ namespace zp
                     }
                 }
 
-                Set<zp_uint32_t, zp_hash64_t, CastEqualityComparer<zp_uint32_t, zp_hash64_t>> uniqueFamilyIndices( 4, MemoryLabels::Temp );
+                Set<zp_uint32_t, zp_hash64_t, CastEqualityComparer<zp_uint32_t, zp_hash64_t>> uniqueFamilyIndices( 4, MemoryLabel::Temp );
                 uniqueFamilyIndices.add( m_queues.graphics.familyIndex );
                 uniqueFamilyIndices.add( m_queues.transfer.familyIndex );
                 uniqueFamilyIndices.add( m_queues.compute.familyIndex );
@@ -2314,7 +2314,7 @@ namespace zp
                 uint32_t extensionCount = 0;
                 VK_HR( vkEnumerateDeviceExtensionProperties( m_vkPhysicalDevice, nullptr, &extensionCount, VK_NULL_HANDLE ) );
 
-                Vector<VkExtensionProperties> availableDeviceExtensions( extensionCount, MemoryLabels::Temp );
+                Vector<VkExtensionProperties> availableDeviceExtensions( extensionCount, MemoryLabel::Temp );
                 availableDeviceExtensions.resize_unsafe( extensionCount );
 
                 VK_HR( vkEnumerateDeviceExtensionProperties( m_vkPhysicalDevice, nullptr, &extensionCount, availableDeviceExtensions.data() ) );
@@ -2326,7 +2326,7 @@ namespace zp
                 }
 
                 //
-                Vector<const char*> supportedExtensions( kDeviceExtensions.length(), MemoryLabels::Temp );
+                Vector<const char*> supportedExtensions( kDeviceExtensions.length(), MemoryLabel::Temp );
 
                 // TODO: clean up device feature requirements
                 // Vulkan device features for each version
@@ -2664,7 +2664,7 @@ namespace zp
                         .size = memoryAllocateInfo.allocationSize,
                     };
 
-                    m_frameResources[ i ].cachedCommandBuffers = Vector<VulkanCommandBuffer>( 8, MemoryLabels::Graphics );
+                    m_frameResources[ i ].cachedCommandBuffers = Vector<VulkanCommandBuffer>( 8, MemoryLabel::Graphics );
                 };
             }
 
@@ -3042,7 +3042,7 @@ namespace zp
             const zp_size_t kMaxFrameDistance = 3;
             if( !m_delayedDestroyed.isEmpty() )
             {
-                Vector<DelayedDestroyInfo> handlesToDestroy( m_delayedDestroyed.length(), MemoryLabels::Temp );
+                Vector<DelayedDestroyInfo> handlesToDestroy( m_delayedDestroyed.length(), MemoryLabel::Temp );
 
                 // get delayed destroy handles that are too old
                 for( zp_size_t i = 0; i < m_delayedDestroyed.length(); ++i )
@@ -5081,7 +5081,7 @@ namespace zp
             uint32_t formatCount = 0;
             VK_HR( vkGetPhysicalDeviceSurfaceFormatsKHR( m_context->GetPhysicalDevice(), m_context->GetSurface(), &formatCount, VK_NULL_HANDLE ) );
 
-            Vector<VkSurfaceFormatKHR> supportedSurfaceFormats( formatCount, MemoryLabels::Temp );
+            Vector<VkSurfaceFormatKHR> supportedSurfaceFormats( formatCount, MemoryLabel::Temp );
             supportedSurfaceFormats.resize_unsafe( formatCount );
 
             VK_HR( vkGetPhysicalDeviceSurfaceFormatsKHR( m_context->GetPhysicalDevice(), m_context->GetSurface(), &formatCount, supportedSurfaceFormats.data() ) );
@@ -5090,7 +5090,7 @@ namespace zp
             uint32_t presentModeCount = 0;
             VK_HR( vkGetPhysicalDeviceSurfacePresentModesKHR( m_context->GetPhysicalDevice(), m_context->GetSurface(), &presentModeCount, VK_NULL_HANDLE ) );
 
-            Vector<VkPresentModeKHR> presentModes( presentModeCount, MemoryLabels::Temp );
+            Vector<VkPresentModeKHR> presentModes( presentModeCount, MemoryLabel::Temp );
             presentModes.resize_unsafe( presentModeCount );
 
             VK_HR( vkGetPhysicalDeviceSurfacePresentModesKHR( m_context->GetPhysicalDevice(), m_context->GetSurface(), &presentModeCount, presentModes.data() ) );
@@ -5804,7 +5804,7 @@ namespace zp
             uint32_t physicalDeviceCount = 0;
             VK_HR( vkEnumeratePhysicalDevices( m_vkInstance, &physicalDeviceCount, VK_NULL_HANDLE ) );
 
-            Vector<VkPhysicalDevice> physicalDevices( physicalDeviceCount, MemoryLabels::Temp );
+            Vector<VkPhysicalDevice> physicalDevices( physicalDeviceCount, MemoryLabel::Temp );
             physicalDevices.resize_unsafe( physicalDeviceCount );
 
             VK_HR( vkEnumeratePhysicalDevices( m_vkInstance, &physicalDeviceCount, physicalDevices.data() ) );
@@ -5848,7 +5848,7 @@ namespace zp
             uint32_t queueFamilyCount = 0;
             vkGetPhysicalDeviceQueueFamilyProperties( m_vkPhysicalDevice, &queueFamilyCount, VK_NULL_HANDLE );
 
-            Vector<VkQueueFamilyProperties> queueFamilyProperties( queueFamilyCount, MemoryLabels::Temp );
+            Vector<VkQueueFamilyProperties> queueFamilyProperties( queueFamilyCount, MemoryLabel::Temp );
             queueFamilyProperties.resize_unsafe( queueFamilyCount );
 
             vkGetPhysicalDeviceQueueFamilyProperties( m_vkPhysicalDevice, &queueFamilyCount, queueFamilyProperties.data() );
@@ -5908,13 +5908,13 @@ namespace zp
                 }
             }
 
-            Set<zp_uint32_t, zp_hash64_t, CastEqualityComparer<zp_uint32_t, zp_hash64_t>> uniqueFamilyIndices( 4, MemoryLabels::Temp );
+            Set<zp_uint32_t, zp_hash64_t, CastEqualityComparer<zp_uint32_t, zp_hash64_t>> uniqueFamilyIndices( 4, MemoryLabel::Temp );
             uniqueFamilyIndices.add( m_queueFamilies.graphicsQueue );
             uniqueFamilyIndices.add( m_queueFamilies.transferQueue );
             uniqueFamilyIndices.add( m_queueFamilies.computeQueue );
             uniqueFamilyIndices.add( m_queueFamilies.presentQueue );
 
-            Vector<VkDeviceQueueCreateInfo> deviceQueueCreateInfos( 4, MemoryLabels::Temp );
+            Vector<VkDeviceQueueCreateInfo> deviceQueueCreateInfos( 4, MemoryLabel::Temp );
 
             const zp_float32_t queuePriority = 1.0f;
             for( const zp_uint32_t& queueFamily : uniqueFamilyIndices )
@@ -6116,7 +6116,7 @@ namespace zp
         uint32_t formatCount = 0;
         VK_HR( vkGetPhysicalDeviceSurfaceFormatsKHR( m_vkPhysicalDevice, m_vkSurface, &formatCount, VK_NULL_HANDLE ) );
 
-        Vector<VkSurfaceFormatKHR> supportedSurfaceFormats( formatCount, MemoryLabels::Temp );
+        Vector<VkSurfaceFormatKHR> supportedSurfaceFormats( formatCount, MemoryLabel::Temp );
         supportedSurfaceFormats.resize_unsafe( formatCount );
 
         VK_HR( vkGetPhysicalDeviceSurfaceFormatsKHR( m_vkPhysicalDevice, m_vkSurface, &formatCount, supportedSurfaceFormats.data() ) );
@@ -6124,7 +6124,7 @@ namespace zp
         uint32_t presentModeCount = 0;
         VK_HR( vkGetPhysicalDeviceSurfacePresentModesKHR( m_vkPhysicalDevice, m_vkSurface, &presentModeCount, VK_NULL_HANDLE ) );
 
-        Vector<VkPresentModeKHR> presentModes( presentModeCount, MemoryLabels::Temp );
+        Vector<VkPresentModeKHR> presentModes( presentModeCount, MemoryLabel::Temp );
         presentModes.resize_unsafe( presentModeCount );
 
         VK_HR( vkGetPhysicalDeviceSurfacePresentModesKHR( m_vkPhysicalDevice, m_vkSurface, &presentModeCount, presentModes.data() ) );
@@ -7908,7 +7908,7 @@ namespace zp
         const zp_size_t kMaxFrameDistance = 3;
         if( !m_delayedDestroy.isEmpty() )
         {
-            Vector<DelayedDestroy> handlesToDestroy( m_delayedDestroy.size(), MemoryLabels::Temp );
+            Vector<DelayedDestroy> handlesToDestroy( m_delayedDestroy.size(), MemoryLabel::Temp );
 
             // get delayed destroy handles that are too old
             for( zp_size_t i = 0; i < m_delayedDestroy.size(); ++i )

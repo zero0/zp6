@@ -146,18 +146,18 @@ namespace zp
 #endif
 
         // register allocators
-        RegisterAllocator( MemoryLabels::Default, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::String, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::Graphics, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::FileIO, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::Buffer, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::User, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::Data, &s_defaultAllocator );
-        RegisterAllocator( MemoryLabels::Temp, &s_tempAllocator );
-        RegisterAllocator( MemoryLabels::ThreadSafe, &s_threadSafeAllocator );
+        RegisterAllocator( MemoryLabel::Default, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::String, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::Graphics, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::FileIO, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::Buffer, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::Audio, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::Data, &s_defaultAllocator );
+        RegisterAllocator( MemoryLabel::Temp, &s_tempAllocator );
+        RegisterAllocator( MemoryLabel::ThreadSafe, &s_threadSafeAllocator );
 
-        RegisterAllocator( MemoryLabels::Profiling, &s_profilingAllocator );
-        RegisterAllocator( MemoryLabels::Debug, &s_debugAllocator );
+        RegisterAllocator( MemoryLabel::Profiling, &s_profilingAllocator );
+        RegisterAllocator( MemoryLabel::Debug, &s_debugAllocator );
 
         // initialize networking (if needed)
         if( !disableNetworking )
@@ -190,7 +190,7 @@ namespace zp
                 .maxFramesToCapture = 120,
                 .maxThreadCount = static_cast<zp_uint32_t>( numJobThreads ) + 1,
             };
-            Profiler::CreateProfiler( MemoryLabels::Profiling, profilerDesc );
+            Profiler::CreateProfiler( MemoryLabel::Profiling, profilerDesc );
 
             Profiler::InitializeProfilerThread();
         }
@@ -198,7 +198,7 @@ namespace zp
 
         // initialize job system
         {
-            JobSystem::Setup( MemoryLabels::Default, numJobThreads );
+            JobSystem::Setup( MemoryLabel::Default, numJobThreads );
 
             JobSystem::InitializeJobThreads();
         }
@@ -212,14 +212,14 @@ namespace zp
 #if ZP_USE_TESTS
         // run all tests
         {
-            TestResults results( MemoryLabels::Default );
+            TestResults results( MemoryLabel::Default );
             TestRunner::RunAll( results );
         }
 #endif
 
         // run app
         {
-            T* app = ZP_NEW( MemoryLabels::Default, T );
+            T* app = ZP_NEW( MemoryLabel::Default, T );
 
             app->initialize( commandLine );
 

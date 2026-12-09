@@ -1,7 +1,7 @@
 
 #include "Core/Allocator.h"
 
-constexpr zp::MemoryLabel kSTBMemoryLabel = zp::MemoryLabels::Default;
+constexpr zp::MemoryLabel kSTBMemoryLabel = zp::MemoryLabel::Default;
 
 
 #define STBI_MALLOC( size )         ZP_MALLOC( kSTBMemoryLabel, size )

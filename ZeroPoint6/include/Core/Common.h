@@ -373,10 +373,6 @@ constexpr zp_int32_t zp_bitscan_reverse( zp_uint64_t val )
 //
 //
 
-zp_guid128_t zp_generate_unique_guid128();
-
-zp_guid128_t zp_generate_guid128();
-
 zp_guid128_t zp_generate_guid128( const zp_uint8_t ( &bytes )[ 16 ] );
 
 //

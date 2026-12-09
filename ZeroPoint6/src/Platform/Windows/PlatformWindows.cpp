@@ -1955,4 +1955,45 @@ namespace zp
         StackTraceToString( stackTrace, string );
 #endif
     }
+
+    zp_guid128_t Platform::GenerateGUID()
+    {
+        zp_uint32_t m3, m2, m1, m0;
+
+        UUID uuid;
+        ::UuidCreateSequential( &uuid );
+
+        m3 = static_cast<zp_uint32_t>(uuid.Data1);
+        m2 = static_cast<zp_uint32_t>(uuid.Data2 << 16) | uuid.Data3;
+        m1 = uuid.Data4[ 0 ] << 24 | uuid.Data4[ 1 ] << 16 | uuid.Data4[ 2 ] << 8 | uuid.Data4[ 3 ];
+        m0 = uuid.Data4[ 4 ] << 24 | uuid.Data4[ 5 ] << 16 | uuid.Data4[ 6 ] << 8 | uuid.Data4[ 7 ];
+
+        const zp_guid128_t guid {
+            .m32 = ( static_cast<zp_uint64_t>(m3) << 32 ) | m2,
+            .m10 = ( static_cast<zp_uint64_t>(m1) << 32 ) | m0
+        };
+
+        return guid;
+    }
+
+    zp_guid128_t Platform::GenerateUniqueGUID()
+    {
+        zp_uint32_t m3, m2, m1, m0;
+
+        UUID uuid;
+        ::UuidCreate( &uuid );
+
+        m3 = static_cast<zp_uint32_t>(uuid.Data1);
+        m2 = static_cast<zp_uint32_t>(uuid.Data2 << 16) | uuid.Data3;
+        m1 = uuid.Data4[ 0 ] << 24 | uuid.Data4[ 1 ] << 16 | uuid.Data4[ 2 ] << 8 | uuid.Data4[ 3 ];
+        m0 = uuid.Data4[ 4 ] << 24 | uuid.Data4[ 5 ] << 16 | uuid.Data4[ 6 ] << 8 | uuid.Data4[ 7 ];
+
+        const zp_guid128_t guid {
+            .m32 = ( static_cast<zp_uint64_t>(m3) << 32 ) | m2,
+            .m10 = ( static_cast<zp_uint64_t>(m1) << 32 ) | m0
+        };
+
+        return guid;
+    }
+
 } // namespace zp

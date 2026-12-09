@@ -941,9 +941,9 @@ ArchiveBuilderResult ArchiveBuilder::compile( ArchiveBuilderCompilerOptions opti
 
 void test()
 {
-    DataBuilder builder( 0 );
+    DataBuilder builder( MemoryLabel::Data );
 
 
-    DataStreamWriter compiledMemory( 0 );
+    DataStreamWriter compiledMemory( MemoryLabel::Data );
     builder.compile( ZP_DATA_BUILDER_COMPILER_OPTION_NONE, compiledMemory );
 }

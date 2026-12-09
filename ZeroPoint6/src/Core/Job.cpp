@@ -366,7 +366,7 @@ namespace zp
             if( job->callback )
             {
                 Memory sharedMemory {
-                    job->jobSharedMemorySize == 0 ? nullptr : ZP_MALLOC( MemoryLabels::ThreadSafe, job->jobSharedMemorySize ),
+                    job->jobSharedMemorySize == 0 ? nullptr : ZP_MALLOC( MemoryLabel::ThreadSafe, job->jobSharedMemorySize ),
                     job->jobSharedMemorySize
                 };
 
@@ -386,7 +386,7 @@ namespace zp
 
                 if( sharedMemory.ptr() != nullptr )
                 {
-                    ZP_FREE( MemoryLabels::ThreadSafe, sharedMemory.ptr() );
+                    ZP_FREE( MemoryLabel::ThreadSafe, sharedMemory.ptr() );
                 }
             }
 

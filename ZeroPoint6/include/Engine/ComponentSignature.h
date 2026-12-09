@@ -11,11 +11,11 @@
 
 namespace zp
 {
-    typedef zp_uint32_t TagType;
-    typedef zp_uint32_t ComponentType;
+    using TagType = zp_uint32_t;
+    using ComponentType = zp_uint32_t;
 
-    typedef zp_uint64_t TagSignature;
-    typedef zp_uint64_t StructuralSignature;
+    using TagSignature = zp_uint64_t;
+    using StructuralSignature = zp_uint64_t;
 
     struct ComponentSignature
     {

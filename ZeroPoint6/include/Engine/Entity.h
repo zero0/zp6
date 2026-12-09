@@ -17,11 +17,6 @@ namespace zp
 {
     struct Entity
     {
-        enum
-        {
-            ZP_NULL_ENTITY = 0ULL
-        };
-
         constexpr Entity() : m_id( ZP_NULL_ENTITY )
         {
         }
@@ -45,8 +40,17 @@ namespace zp
             return m_id == other.m_id;
         }
 
+        [[nodiscard]] constexpr auto operator<( const Entity& other ) const -> bool
+        {
+            return m_id < other.m_id;
+        }
     private:
         zp_uint64_t m_id;
+
+        enum
+        {
+            ZP_NULL_ENTITY = 0
+        };
     };
 
     typedef void ( *EntityQueryCallback )( Entity entity, const ComponentSignature& signature );

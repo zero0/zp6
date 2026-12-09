@@ -89,7 +89,7 @@ project(ZeroPoint VERSION ${ZP_VERSION} LANGUAGES CXX)
 set(ZP_TARGET ${PROJECT_NAME}_${PLATFORM_NAME}_${PLATFORM_ARCH})
 
 set(ZP_RENDERING_API Vulkan)
-set(ZP_INCLUDE_TESTS ON)
+set(ZP_INCLUDE_TESTS OFF)
 
 # Source Files
 set(ZP_CORE_SRC
@@ -138,7 +138,7 @@ set(ZP_ENGINE_SRC
     "src/Engine/EntityQuery.cpp"
     "src/Engine/ExecutionGraph.cpp"
     "src/Engine/Subsystem.cpp"
-    "src/Engine/${PLATFORM_FULL_NAME}/Main${PLATFORM_FULL_NAME}.cpp"
+#    "src/Engine/${PLATFORM_FULL_NAME}/Main${PLATFORM_FULL_NAME}.cpp"
 )
 
 set(ZP_TEST_SRC
@@ -167,32 +167,35 @@ configure_file(
     NEWLINE_STYLE UNIX
     @ONLY
 )
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 include_directories(${CMAKE_CURRENT_BINARY_DIR}/include)
+
 set(ZP_CORE_HEADERS
-    "include/Core/Allocator.h"
-    "include/Core/Atomic.h"
-    "include/Core/CommandLine.h"
-    "include/Core/Common.h"
-    "include/Core/Data.h"
-    "include/Core/Defines.h"
-    "include/Core/Function.h"
-    "include/Core/Hash.h"
-    "include/Core/Http.h"
-    "include/Core/Job.h"
-    "include/Core/Log.h"
-    "include/Core/Macros.h"
-    "include/Core/Map.h"
-    "include/Core/Math.h"
-    "include/Core/Memory.h"
-    "include/Core/Profiler.h"
-    "include/Core/Properties.h"
-    "include/Core/Queue.h"
-    "include/Core/Set.h"
-    "include/Core/String.h"
-    "include/Core/Threading.h"
-    "include/Core/Types.h"
-    "include/Core/Vector.h"
+    "Core/Allocator.h"
+    "Core/Atomic.h"
+    "Core/CommandLine.h"
+    "Core/Common.h"
+    "Core/Data.h"
+    "Core/Defines.h"
+    "Core/Function.h"
+    "Core/Hash.h"
+    "Core/Http.h"
+    "Core/Job.h"
+    "Core/Log.h"
+    "Core/Macros.h"
+    "Core/Map.h"
+    "Core/Math.h"
+    "Core/Memory.h"
+    "Core/Profiler.h"
+    "Core/Properties.h"
+    "Core/Queue.h"
+    "Core/Set.h"
+    "Core/String.h"
+    "Core/Threading.h"
+    "Core/Types.h"
+    "Core/Vector.h"
 )
+source_group(Include/Core FILES ${ZP_CORE_HEADERS})
 
 set(ZP_ENGINE_HEADERS
     "include/Engine/ApplicationEntryPoint.h"
@@ -211,14 +214,17 @@ set(ZP_ENGINE_HEADERS
     "include/Engine/Subsystem.h"
     "include/Engine/TransformComponent.h"
 )
+source_group(Include/Engine FILES ${ZP_ENGINE_HEADERS})
 
 set(ZP_ENTRY_POINT_HEADERS
     "include/EntryPoint/EntryPoint.h"
 )
+source_group(Include/EntryPoint FILES ${ZP_ENTRY_POINT_HEADERS})
 
-set(ZP_PLATFORM_HEADERS
+set(
     "include/Platform/Platform.h"
 )
+source_group(Include/Platform FILES ${ZP_PLATFORM_HEADERS})
 
 set(ZP_RENDERING_HEADERS
     "include/Rendering/BatchModeRenderer.h"
@@ -240,14 +246,27 @@ set(ZP_RENDERING_HEADERS
     "include/Rendering/Texture.h"
     "include/Rendering/Swapchain.h"
 )
+set(ZP_RENDERING_API_HEADERS
+    "include/Rendering/${ZP_RENDERING_API}/${ZP_RENDERING_API}GraphicsDevice.h"
+)
+source_group(Include/Rendering FILES ${ZP_RENDERING_HEADERS} ${ZP_RENDERING_API_HEADERS})
 
 set(ZP_TEST_HEADERS
     "include/Test/Test.h"
 )
+source_group(Include/Engine FILES ${ZP_TEST_HEADERS})
 
-set(ZP_RENDERING_API_HEADERS
-    "include/Rendering/${ZP_RENDERING_API}/${ZP_RENDERING_API}GraphicsDevice.h"
+set(ZP_EXTERNAL_HEADERS
+        "external/tlsf/tlsf.h"
+        "external/stb/stb_image.h"
 )
+source_group(Include/External FILES ${ZP_EXTERNAL_HEADERS})
+
+set(ZP_EXTERNAL_SRC
+        "external/tlsf/tlsf.c"
+        "external/stb/stb_image.cpp"
+)
+source_group(Source/External FILES ${ZP_EXTERNAL_SRC})
 
 set(ZP_HEADERS
     ${ZP_CORE_HEADERS}
@@ -257,6 +276,88 @@ set(ZP_HEADERS
     ${ZP_RENDERING_HEADERS}
     ${ZP_RENDERING_API_HEADERS}
     ${ZP_TEST_HEADERS}
+)
+
+set(ZP_EXTERNAL_LIB "External")
+set(ZP_EXTERNAL_ILIB "ExternalILib")
+set(ZP_CORE_LIB "Core")
+set(ZP_PLATFORM_LIB "Platform")
+set(ZP_RENDERING_LIB "Rendering")
+set(ZP_ENGINE_LIB "Engine")
+
+#
+add_library(${ZP_EXTERNAL_LIB} STATIC
+    ${ZP_EXTERNAL_SRC}
+)
+target_include_directories(${ZP_EXTERNAL_LIB}
+    SYSTEM PRIVATE ${Vulkan_INCLUDE_DIRS}
+)
+
+add_library(${ZP_EXTERNAL_ILIB} INTERFACE
+    ${ZP_EXTERNAL_HEADERS}
+)
+target_include_directories(${ZP_EXTERNAL_ILIB}
+    INTERFACE external
+)
+
+#
+add_library(${ZP_CORE_LIB} STATIC
+    ${ZP_CORE_SRC}
+)
+target_link_libraries(${ZP_CORE_LIB}
+    ${ZP_EXTERNAL_LIB}
+    ${ZP_EXTERNAL_ILIB}
+)
+
+#
+add_library(${ZP_PLATFORM_LIB} STATIC
+    ${ZP_PLATFORM_SRC}
+)
+target_link_libraries(${ZP_PLATFORM_LIB}
+    rpcrt4
+    dwmapi
+    Ws2_32
+    dbghelp
+)
+
+#
+add_library(${ZP_RENDERING_LIB} STATIC
+    ${ZP_RENDERING_SRC}
+    ${ZP_RENDERING_API_SRC}
+    "${Vulkan_INCLUDE_DIRS}/Volk/volk.c"
+)
+target_link_libraries(${ZP_RENDERING_LIB}
+    ${ZP_CORE_LIB}
+    ${ZP_EXTERNAL_LIB}
+    ${ZP_EXTERNAL_ILIB}
+    ${Vulkan_LIBRARIES}
+)
+# Define VK_NO_PROTOTYPES to avoid including Vulkan prototypes
+# This is necessary because we are using volk to load Vulkan functions
+target_compile_definitions(${ZP_RENDERING_LIB} PRIVATE VK_NO_PROTOTYPES)
+
+#if(${PLATFORM_NAME} STREQUAL "Win")
+    target_compile_definitions(${ZP_RENDERING_LIB} PRIVATE VK_USE_PLATFORM_WIN32_KHR)
+#endif()
+
+target_sources(${ZP_RENDERING_LIB} PRIVATE ${SHADER_HEADERS})
+target_include_directories(${ZP_RENDERING_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/")
+
+target_include_directories(${ZP_RENDERING_LIB}
+        SYSTEM PRIVATE ${Vulkan_INCLUDE_DIRS}
+)
+target_link_directories(${ZP_RENDERING_LIB}
+        PRIVATE ${Vulkan_LIB_DIR}
+)
+
+#
+add_library(${ZP_ENGINE_LIB} STATIC
+    ${ZP_ENGINE_SRC}
+)
+target_link_libraries(${ZP_ENGINE_LIB} PRIVATE
+    ${ZP_CORE_LIB}
+    ${ZP_PLATFORM_LIB}
+    ${ZP_RENDERING_LIB}
 )
 
 # set(ZP_CORE_MODULE
@@ -272,18 +373,6 @@ set(ZP_HEADERS
 #     "src/Platform/Platform-${PLATFORM_FULL_NAME}.cpp"
 #     )
 
-set(ZP_EXTERNAL_HEADERS
-    "external/tlsf/tlsf.h"
-    "external/stb/stb_image.h"
-)
-source_group(External Header FILES ${ZP_EXTERNAL_HEADERS})
-
-set(ZP_EXTERNAL_SRC
-    "external/tlsf/tlsf.c"
-    "external/stb/stb_image.cpp"
-    "${Vulkan_INCLUDE_DIRS}/Volk/volk.c"
-)
-source_group(External Source FILES ${ZP_EXTERNAL_SRC})
 
 #if (GCC OR CLANG)
 #target_compile_definitions(${ZP_TARGET}}
@@ -292,16 +381,12 @@ source_group(External Source FILES ${ZP_EXTERNAL_SRC})
 #endif ()
 
 add_executable(${ZP_TARGET}
-    "res/${PLATFORM_FULL_NAME}/resource.rc")
-target_sources(${ZP_TARGET} PRIVATE
-    ${ZP_HEADERS}
-    ${ZP_SRC}
-    ${ZP_EXTERNAL_HEADERS}
-    ${ZP_EXTERNAL_SRC}
+    WIN32
+    "src/Engine/${PLATFORM_FULL_NAME}/Main${PLATFORM_FULL_NAME}.cpp"
+    "res/${PLATFORM_FULL_NAME}/resource.rc"
 )
-target_include_directories(${ZP_TARGET} PRIVATE
-    include
-    external
+target_link_libraries(${ZP_TARGET} PRIVATE
+    ${ZP_ENGINE_LIB}
 )
 
 # add_module(CoreModule ${ZP_CORE_MODULE})
@@ -315,26 +400,10 @@ target_include_directories(${ZP_TARGET} PRIVATE
 #if (${ZP_RENDERING_API} EQUAL Vulkan)
 #cmake_path(SET VulkanSDK $ENV{VULKAN_SDK})
 
-# Define VK_NO_PROTOTYPES to avoid including Vulkan prototypes
-# This is necessary because we are using volk to load Vulkan functions
-target_compile_definitions(${ZP_TARGET} PRIVATE VK_NO_PROTOTYPES)
 
-if(${PLATFORM_NAME} STREQUAL "Win")
-    target_compile_definitions(${ZP_TARGET} PRIVATE VK_USE_PLATFORM_WIN32_KHR)
-endif()
-
-target_sources(${ZP_TARGET} PRIVATE ${SHADER_HEADERS})
-target_include_directories(${ZP_TARGET} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/")
-
-target_include_directories(${ZP_TARGET}
-    PRIVATE ${Vulkan_INCLUDE_DIRS}
-)
-target_link_directories(${ZP_TARGET}
-    PRIVATE ${_Vulkan_LIB_DIR}
-)
-target_link_options(${ZP_TARGET}
-    PRIVATE -static-libgcc -static-libstdc++ -static
-)
+#target_link_options(${ZP_TARGET}
+#    PRIVATE -static-libgcc -static-libstdc++
+#)
 target_link_libraries(${ZP_TARGET} PRIVATE
     rpcrt4
     dwmapi
@@ -349,10 +418,6 @@ set_target_properties(${ZP_TARGET} PROPERTIES
 
 if (MSVC)
     set_target_properties(${ZP_TARGET} PROPERTIES
-        LINK_FLAGS "/SUBSYSTEM:WINDOWS"
-        VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    )
-    set_target_properties(${ZP_TOOLS_TARGET} PROPERTIES
         LINK_FLAGS "/SUBSYSTEM:WINDOWS"
         VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
     )
@@ -390,13 +455,7 @@ set(ZP_TOOLS_HEADERS
 
 add_executable(${ZP_TOOLS_TARGET})
 target_sources(${ZP_TOOLS_TARGET}
-        PRIVATE ${ZP_CORE_HEADERS}
-        PRIVATE ${ZP_CORE_SRC}
-        PRIVATE ${ZP_ENTRY_POINT}
-        PRIVATE ${ZP_PLATFORM_HEADERS}
-        PRIVATE ${ZP_PLATFORM_SRC}
-        PRIVATE ${ZP_EXTERNAL_HEADERS}
-        PRIVATE ${ZP_EXTERNAL_SRC}
+        #PRIVATE ${ZP_HEADERS}
         PRIVATE ${ZP_TOOLS_HEADERS}
         PRIVATE ${ZP_TOOLS_SRC}
 )
@@ -416,6 +475,7 @@ target_link_options(${ZP_TOOLS_TARGET}
         PRIVATE -static-libgcc -static-libstdc++ -static
 )
 target_link_libraries(${ZP_TOOLS_TARGET} PRIVATE
+        ZP_CORE_LIB
         ${Vulkan_LIBRARIES}
         ${Vulkan_dxc_LIBRARY}
         debug ${SLANGD_LIB}
@@ -427,10 +487,6 @@ target_link_libraries(${ZP_TOOLS_TARGET} PRIVATE
 )
 
 if (MSVC)
-    set_target_properties(${ZP_TOOLS_TARGET} PROPERTIES
-            LINK_FLAGS "/SUBSYSTEM:WINDOWS"
-            VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    )
     set_target_properties(${ZP_TOOLS_TARGET} PROPERTIES
             LINK_FLAGS "/SUBSYSTEM:WINDOWS"
             VS_DEBUGGER_WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"

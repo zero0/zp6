@@ -23,14 +23,16 @@ namespace zp
 
     void RegisterAllocator( const MemoryLabel memoryLabel, IMemoryAllocator* memoryAllocator )
     {
-        ZP_ASSERT( memoryLabel < kMaxMemoryLabels );
-        s_memoryAllocators[ memoryLabel ] = memoryAllocator;
+        const auto memoryLabelIndex = static_cast<zp_uint8_t>(memoryLabel);
+        ZP_ASSERT( memoryLabelIndex < kMaxMemoryLabels );
+        s_memoryAllocators[ memoryLabelIndex ] = memoryAllocator;
     }
 
     IMemoryAllocator* GetAllocator( const MemoryLabel memoryLabel )
     {
-        ZP_ASSERT( memoryLabel < kMaxMemoryLabels );
-        return s_memoryAllocators[ memoryLabel ];
+        const auto memoryLabelIndex = static_cast<zp_uint8_t>(memoryLabel);
+        ZP_ASSERT( memoryLabelIndex < kMaxMemoryLabels );
+        return s_memoryAllocators[ memoryLabelIndex ];
     }
 }
 

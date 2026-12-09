@@ -124,7 +124,7 @@ namespace zp
         const zp_size_t sortCapacity = m_tempBatchRenderCommands.size() + m_persistentBatchRenderCommands.size();
         if( sortCapacity == 0 ) return;
 
-        Vector<BatchRenderCommandSort> sortedBatchRenderCommands( sortCapacity, MemoryLabels::Temp );
+        Vector<BatchRenderCommandSort> sortedBatchRenderCommands( sortCapacity, MemoryLabel::Temp );
 
         BatchRenderCommandSort sortCommand {};
         for( const BatchModeRenderCommand& cmd : m_tempBatchRenderCommands )

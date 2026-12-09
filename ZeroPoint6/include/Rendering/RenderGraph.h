@@ -806,11 +806,11 @@ namespace zp
 
     void ahaha()
     {
-        AllocMemory scratch( MemoryLabels::Graphics, 1 MB );
+        AllocMemory scratch( MemoryLabel::Graphics, 1 MB );
 
         // Build graph
         TextureHandle f;
-        RenderGraph g( scratch.memory(), MemoryLabels::Graphics );
+        RenderGraph g( scratch.memory(), MemoryLabel::Graphics );
 
         g.BeginRecording();
 

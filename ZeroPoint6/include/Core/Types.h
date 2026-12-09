@@ -348,7 +348,7 @@ using zp_time_t = zp_uint64_t;
 
 namespace zp
 {
-    using MemoryLabel = zp_uint8_t;
+//    using MemoryLabel = zp_uint8_t;
 }
 
 //
