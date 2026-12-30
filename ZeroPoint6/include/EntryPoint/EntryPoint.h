@@ -117,11 +117,13 @@ namespace zp
 
 #if ZP_USE_PROFILER
         endMemorySize -= entryPointDesc.profilerAllocator.totalSize;
-        MemoryAllocator s_profilingAllocator(
+        MemoryAllocator s_profilingAllocator
+        {
             SystemPageMemoryStorage( ZP_OFFSET_PTR( systemMemory, endMemorySize ), entryPointDesc.profilerAllocator.pageSize, entryPointDesc.profilerAllocator.totalSize ),
             TlsfAllocatorPolicy(),
             CriticalSectionMemoryLock(),
-            NullMemoryProfiler() );
+            NullMemoryProfiler()
+        };
 #else
         MemoryAllocator s_profilingAllocator(
             NullMemoryStorage,
@@ -138,11 +140,13 @@ namespace zp
             NullMemoryLock(),
             TrackedMemoryProfiler() );
 #else
-        MemoryAllocator s_debugAllocator(
-            NullMemoryStorage,
-            NullAllocationPolicy,
-            NullMemoryLock,
-            NullMemoryProfiler );
+        MemoryAllocator s_debugAllocator
+        {
+            NullMemoryStorage(),
+            NullAllocationPolicy(),
+            NullMemoryLock(),
+            NullMemoryProfiler()
+        };
 #endif
 
         // register allocators

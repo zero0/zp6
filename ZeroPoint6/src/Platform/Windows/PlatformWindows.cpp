@@ -2,7 +2,6 @@
 // Created by phosg on 11/10/2021.
 //
 
-#define WIN32_LEAN_AND_MEAN
 #define _WIN32_WINNT _WIN32_WINNT_WIN10
 
 #include <ctime>

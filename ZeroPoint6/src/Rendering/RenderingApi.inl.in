@@ -1,0 +1,10 @@
+#ifndef ZP_RENDERINGAPI_INL
+#define ZP_RENDERINGAPI_INL
+
+//#cmakedefine ZP_RENDERING_API   RenderingApi::@ZP_RENDERING_API@
+namespace
+{
+    constexpr RenderingApi ZP_RENDERING_API = RenderingApi_@ZP_RENDERING_API@;
+}
+
+#endif // ZP_RENDERINGAPI_INL

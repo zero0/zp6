@@ -5,7 +5,6 @@
 #ifndef ZP_CONFIG_H
 #define ZP_CONFIG_H
 
-#cmakedefine ZP_RENDERING_API   @ZP_RENDERING_API@
-#cmakedefine ZP_INCLUDE_TESTS   @ZP_INCLUDE_TESTS@
+#cmakedefine ZP_INCLUDE_TESTS   @ZP_CONFIG_INCLUDE_TESTS@
 
-#endif //ZP_CONFIG_H
+#endif // ZP_CONFIG_H

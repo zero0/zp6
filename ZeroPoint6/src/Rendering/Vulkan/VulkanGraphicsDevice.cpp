@@ -5672,7 +5672,7 @@ namespace zp
         {
             auto* vk = ZP_NEW( memoryLabel, VulkanGraphicsDevice );
             vk->Initialize( desc );
-            return vk;
+            return static_cast<GraphicsDevice*>(vk);
         }
 
         void DestroyVulkanGraphicsDevice( GraphicsDevice* graphicsDevice )

@@ -427,7 +427,7 @@ constexpr auto zp_flag32_combine( const zp_uint32_t flag0, const zp_uint32_t fla
 template<typename... T>
 constexpr auto zp_flag32_combine( const T... flags )
 {
-    return (... | flags);
+    return ( ... | flags );
 }
 
 template<typename T, typename = zp::enable_if<zp::is_enum<T>::value>>
@@ -626,6 +626,50 @@ constexpr void zp_qsort3( T* begin, T* end, Cmp cmp )
         zp_qsort3( j, end, cmp );
     }
 };
+
+//
+//
+//
+
+namespace zp
+{
+    constexpr zp_uint32_t MakeCC4( zp_char8_t c0, zp_char8_t c1, zp_char8_t c2, zp_char8_t c3 )
+    {
+        return
+            ( static_cast<zp_uint32_t>(c0) << 24 ) |
+            ( static_cast<zp_uint32_t>(c1) << 16 ) |
+            ( static_cast<zp_uint32_t>(c2) << 8 ) |
+            ( static_cast<zp_uint32_t>(c3) );
+    }
+
+    template<zp_size_t Size>
+    constexpr auto MakeCC4( const char (&c)[Size]) -> zp_uint32_t
+    {
+        zp_char8_t c0 = 0;
+        zp_char8_t c1 = 0;
+        zp_char8_t c2 = 0;
+        zp_char8_t c3 = 0;
+
+        if constexpr( Size > 1 )
+        {
+            c0 = c[0];
+        }
+        if constexpr( Size > 2 )
+        {
+            c1 = c[1];
+        }
+        if constexpr( Size > 3 )
+        {
+            c2 = c[2];
+        }
+        if constexpr( Size > 4 )
+        {
+            c3 = c[3];
+        }
+
+        return MakeCC4( c0, c1, c2, c3 );
+    }
+} // namespace zp
 
 //
 //

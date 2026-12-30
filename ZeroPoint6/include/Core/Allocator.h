@@ -329,6 +329,11 @@ namespace zp
             return 0;
         }
 
+        [[nodiscard]] ZP_FORCEINLINE zp_size_t overhead() const
+        {
+            return 0;
+        }
+
         [[nodiscard]] ZP_FORCEINLINE void* allocate( zp_size_t size, zp_size_t alignment )
         {
             return nullptr;

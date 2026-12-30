@@ -7,40 +7,48 @@
 
 #include "Rendering/GraphicsDevice.h"
 
-#define ZP_RENDERING_API_VULKAN     ZP_RENDERING_API == Vulkan
-#define ZP_RENDERING_API_D3D12      ZP_RENDERING_API == D3D12
+namespace
+{
+    enum class RenderingApi
+    {
+        Unknown,
+        Vulkan,
+        D3D12,
+    };
 
-#if ZP_RENDERING_API_VULKAN
+    constexpr RenderingApi RenderingApi_Unknown = RenderingApi::Unknown;
+    constexpr RenderingApi RenderingApi_Vulkan = RenderingApi::Vulkan;
+    constexpr RenderingApi RenderingApi_D3D12 = RenderingApi::D3D12;
+} // namespace
+
+#include "Rendering/RenderingApi.inl"
+
+#define ZP_RENDERING_API_VULKAN ZP_RENDERING_API == RenderingApi::Vulkan
+#define ZP_RENDERING_API_D3D12  ZP_RENDERING_API == RenderingApi::D3D12
+
+#include "Rendering/D3D12/D3D12GraphicsDevice.h"
 #include "Rendering/Vulkan/VulkanGraphicsDevice.h"
-#elif ZP_RENDERING_API_D3D12
-#error "Unsupported Graphics API D3D12"
-#else
-#error "Unknown Graphics API"
-#endif
 
 namespace zp
 {
     GraphicsDevice* CreateGraphicsDevice( MemoryLabel memoryLabel, const GraphicsDeviceDesc& desc )
     {
-#if ZP_RENDERING_API_VULKAN
-        return internal::CreateVulkanGraphicsDevice( memoryLabel, desc );
-#elif ZP_RENDERING_API_D3D12
-        ZP_INVALID_CODE_PATH_MSG("Graphics API D3D12 not supported");
+        if constexpr( ZP_RENDERING_API_VULKAN )
+            return internal::CreateVulkanGraphicsDevice( memoryLabel, desc );
+        else if constexpr( ZP_RENDERING_API_D3D12 )
+            return internal::CreateD3D12GraphicsDevice( memoryLabel, desc );
+        else
+            ZP_INVALID_CODE_PATH_MSG( "No Graphics API Defined" );
         return nullptr;
-#elif
-        ZP_INVALID_CODE_PATH_MSG("No Graphics API Defined");
-        return nullptr;
-#endif
     }
 
     void DestroyGraphicsDevice( GraphicsDevice* graphicsDevice )
     {
-#if ZP_RENDERING_API_VULKAN
-        internal::DestroyVulkanGraphicsDevice( graphicsDevice );
-#elif ZP_RENDERING_API_D3D12
-        ZP_INVALID_CODE_PATH_MSG("Graphics API D3D12 not supported");
-#else
-        ZP_INVALID_CODE_PATH_MSG("No Graphics API Defined");
-#endif
+        if constexpr( ZP_RENDERING_API_VULKAN )
+            internal::DestroyVulkanGraphicsDevice( graphicsDevice );
+        else if constexpr( ZP_RENDERING_API_D3D12 )
+            internal::DestroyD3D12GraphicsDevice( graphicsDevice );
+        else
+            ZP_INVALID_CODE_PATH_MSG( "No Graphics API Defined" );
     }
-}
+} // namespace zp
